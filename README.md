@@ -1,79 +1,82 @@
+# 🔗 LinQR: QR codes with your logo, that still scan
 
-# Linqr: QR Code Generator with Custom Logo
+[![CI](https://github.com/syntax-error002/link-to-QR-with-custom-logo/actions/workflows/ci.yml/badge.svg)](https://github.com/syntax-error002/link-to-QR-with-custom-logo/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-live-F8E71C.svg?labelColor=000)](https://syntax-error002.github.io/link-to-QR-with-custom-logo/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Bundle](https://img.shields.io/badge/gzipped-~73%20kB-10b981.svg)
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/syntax-error002/link-to-QR-with-custom-logo)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+Put your logo in the middle of a QR code, pick your colours, and download a print-ready PNG or SVG. Free, no sign-up, no watermark, and nothing leaves your browser.
 
-Linqr is a powerful and user-friendly web application that allows you to generate QR codes from any URL and customize them by adding your own logo. Create professional-looking QR codes for your business, events, or personal use in seconds.
+### 👉 [Make a QR code now](https://syntax-error002.github.io/link-to-QR-with-custom-logo/)
 
-## Live Demo
+---
 
-[**Try Linqr now!**](https://link-to-qr-with-custom-logo.web.app/)
+## The problem with most "QR code with logo" tools
+
+A logo covers part of the code. A QR code can only recover a damaged area if it was made with enough **error correction**, and many generators (including the first version of this one) default to the lowest level, **L**, which recovers about 7%.
+
+We tested it. With a logo covering 20% of the code's width:
+
+| Error correction | Decoded by a real QR reader |
+|---|---|
+| L (old default) | 21 of 100 codes |
+| M, Q, H | 100 of 100 codes |
+
+So LinQR **switches to level H automatically as soon as you add a logo**, caps the logo at a size that stays scannable, and adds the 4-module quiet zone the QR spec asks for. The test that produced the table above is in [`test/scannability.test.js`](test/scannability.test.js): it builds each code, covers the centre with a random "logo", and decodes it with [jsQR](https://github.com/cozmo/jsQR).
 
 ## Features
 
-- **Generate QR codes from any URL:** Simply paste your URL and the QR code is generated instantly.
-- **Add a custom logo:** Brand your QR codes by adding your logo to the center.
-- **Customize colors:** Choose custom colors for the QR code and background to match your brand identity.
-- **Download as PNG:** Download your customized QR code as a high-quality PNG image.
-- **Real-time preview:** See your changes in real-time as you customize your QR code.
-- **Responsive design:** Linqr works beautifully on all devices, from desktops to mobile phones.
+- **Logo that scans:** error correction locked to High with a logo, logo size slider limited to 10-25%.
+- **Your colours:** colour pickers plus hex fields, with warnings for low contrast or inverted (light-on-dark) codes that many scanners can't read.
+- **Any text:** links, Wi-Fi strings, UPI IDs, plain text. It warns you if the text is too long to fit.
+- **Print-ready downloads:** 1024 × 1024 PNG or a vector SVG with the logo embedded, named after the link's site.
+- **Private:** the logo is read with `FileReader` and never uploaded.
 
-## Screenshots
+## Run it locally
 
-*(Coming Soon)*
+```bash
+git clone https://github.com/syntax-error002/link-to-QR-with-custom-logo.git
+cd link-to-QR-with-custom-logo
+npm install
+npm run dev        # http://localhost:5173
+```
 
-## Tech Stack
+| Command | What it does |
+|---|---|
+| `npm test` | Unit, component and scannability tests (Vitest) |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build into `dist/` |
 
-- **[React](https://reactjs.org/):** A JavaScript library for building user interfaces.
-- **[Vite](https://vitejs.dev/):** A next-generation front-end tooling that provides a faster and leaner development experience.
-- **[Material-UI](https://mui.com/):** A popular React UI framework for faster and easier web development.
-- **[qrcode.react](https://github.com/zpao/qrcode.react):** A React component to generate QR codes.
-- **[react-color](https://casesandberg.github.io/react-color/):** A collection of color pickers from Sketch, Photoshop, Chrome, and more.
+## How it's built
 
-## Getting Started
+- [React 19](https://react.dev) + [Vite](https://vite.dev)
+- [qrcode.react](https://github.com/zpao/qrcode.react) for rendering (SVG for the preview, canvas for PNG export)
+- `src/lib/qr.js`: small, dependency-free helpers for error correction, logo sizing, colour contrast and file names, all unit tested
+- No UI framework: the whole app is about 73 kB gzipped
 
-To get a local copy up and running, follow these simple steps.
-
-### Prerequisites
-
-- **Node.js:** Make sure you have Node.js installed. You can download it from [here](https://nodejs.org/).
-- **npm:** npm is installed with Node.js.
-
-### Installation
-
-1.  **Clone the repo**
-    ```sh
-    git clone https://github.com/syntax-error002/link-to-QR-with-custom-logo.git
-    ```
-2.  **Install NPM packages**
-    ```sh
-    npm install
-    ```
-3.  **Run the development server**
-    ```sh
-    npm run dev
-    ```
-
-The application will be available at `http://localhost:5173`.
+```
+src/
+├── App.jsx        # UI
+├── App.css        # Styles
+└── lib/qr.js      # Pure helpers (tested)
+test/
+├── qr.test.js             # Helper unit tests
+├── App.test.jsx           # Component tests (Testing Library)
+└── scannability.test.js   # Decodes real codes with and without a logo
+```
 
 ## Contributing
 
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+Issues and pull requests are welcome. Some ideas:
 
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
+- [ ] Rounded or dotted module styles
+- [ ] Preset templates (Wi-Fi, UPI, vCard)
+- [ ] Copy image to clipboard
 
-1.  Fork the Project
-2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4.  Push to the Branch (`git push origin feature/AmazingFeature`)
-5.  Open a Pull Request
+Please run `npm test` and `npm run lint` before opening a PR.
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+[MIT](LICENSE) © Shaswat Kureel
 
-## Acknowledgments
-
-- [Img Shields](https://shields.io)
-- [React Icons](https://react-icons.github.io/react-icons/)
+If LinQR saved you from a QR code that wouldn't scan, a ⭐ helps others find it.
